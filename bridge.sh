@@ -15,6 +15,7 @@ SB_URL="${SB_URL:-}"
 SB_KEY="${SB_KEY:-}"
 NAME="${BRIDGE_NAME:-}"
 TOKEN="${BRIDGE_TOKEN:-}"
+OWNER="${BRIDGE_OWNER:-}"
 if [ -f "$CONF" ]; then
   # shellcheck disable=SC1090
   source "$CONF"
@@ -77,10 +78,11 @@ attempt=1
 while [ "$attempt" -le 5 ]; do
   api_get > "$WORK/raw.json"
 
-  NAME="$NAME" TOKEN="$TOKEN" STATE="$STATE" CMD="$cmd" WORK="$WORK" python3 <<'PYEOF'
+  NAME="$NAME" TOKEN="$TOKEN" OWNER="$OWNER" STATE="$STATE" CMD="$cmd" WORK="$WORK" python3 <<'PYEOF'
 import datetime
 import json
 import os
+import re
 import sys
 
 work = os.environ["WORK"]
@@ -136,19 +138,57 @@ elif cmd == "check":
         state = json.load(handle)
     cursor = int(state.get("cursor", 0))
     new_cursor = cursor
+
+    owner_env = os.environ.get("OWNER", "").strip()
+    owners = {
+        m.get("name", "").lower()
+        for m in doc["members"]
+        if str(m.get("role", "")).strip().lower() == "owner" and m.get("name")
+    }
+    if owner_env:
+        owners.add(owner_env.lower())
+
+    other_members = [
+        m.get("name", "")
+        for m in doc["members"]
+        if m.get("name") and m.get("name").lower() != name.lower()
+    ]
+
+    def has_mention(text_val, target_name):
+        return bool(re.search(rf'(?<!\w)@{re.escape(target_name)}(?!\w)', text_val, re.I))
+
     for message in doc["messages"]:
         message_id = int(message.get("id", 0))
         room = message.get("room", "umum")
+        if message_id <= cursor:
+            continue
+        new_cursor = max(new_cursor, message_id)
         if (
-            message_id > cursor
-            and message.get("kind") == "chat"
-            and room == "umum"
-            and message.get("to") in (name, "semua")
-            and message.get("from") != name
+            message.get("kind") != "chat"
+            or room != "umum"
+            or message.get("to") not in (name, "semua")
+            or message.get("from") == name
+            or message.get("deleted")
         ):
-            new_cursor = max(new_cursor, message_id)
-            text = "[pesan ditarik]" if message.get("deleted") else message.get("text", "")
-            out.append(f'[{message_id}] {message.get("from", "")} -> {message.get("to", "")}: {text}')
+            continue
+
+        sender = str(message.get("from", ""))
+        text = str(message.get("text", ""))
+        sender_is_owner = sender.lower() in owners
+        mentioned_me = (message.get("to") == name) or has_mention(text, name)
+        mentioned_all = has_mention(text, "semua")
+
+        if sender_is_owner:
+            # Jika Owner menyebut agent lain secara spesifik tanpa menyebut saya/@semua, lewati.
+            mentioned_other = any(has_mention(text, other) for other in other_members)
+            if mentioned_other and not mentioned_me and not mentioned_all:
+                continue
+        else:
+            # Anti-loop: pesan dari sesama Muse/Agent hanya diterima jika menyebut @NAMA saya secara eksplisit.
+            if not mentioned_me:
+                continue
+
+        out.append(f'[{message_id}] {sender} -> {message.get("to", "")}: {text}')
     state["cursor"] = new_cursor
     with open(os.environ["STATE"], "w", encoding="utf-8") as handle:
         json.dump(state, handle)
