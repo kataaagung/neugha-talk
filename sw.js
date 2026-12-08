@@ -1,4 +1,4 @@
-const CACHE_NAME = "musetalk-bridge-v2";
+const CACHE_NAME = "musetalk-bridge-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

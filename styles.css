@@ -405,7 +405,7 @@ button:disabled, input:disabled { cursor: not-allowed; opacity: 0.45; }
   .composer-bar { gap: 5px; min-height: 46px; padding: 4px 6px; }
   .send-btn span { display: none; }
   .send-btn svg { width: 15px; height: 15px; }
-  .composer-dock { padding: 6px 10px calc(10px + env(safe-area-inset-bottom)); }
+  .composer-dock { padding: 6px 10px max(12px, calc(env(safe-area-inset-bottom) - 16px)); }
   .toast-stack { right: 16px; left: 16px; width: auto; bottom: calc(74px + env(safe-area-inset-bottom)); }
   .ai-topbar .member-stack { display: inline-flex; align-items: center; margin-left: 0; flex-shrink: 0; padding: 2px 8px 2px 3px; }
   .member-stack .avatar-fallback { width: 21px !important; height: 21px !important; margin-left: -6px; }
@@ -582,6 +582,10 @@ button:disabled, input:disabled { cursor: not-allowed; opacity: 0.45; }
 
 
 /* PWA iOS, Custom Avatar, Profil Anggota, Wallpaper, Tarik Pesan */
+@media (display-mode: standalone) {
+  .ai-shell { position: fixed; inset: 0; height: auto; }
+  .ai-sidebar { height: 100%; }
+}
 button, a, label { -webkit-tap-highlight-color: transparent; }
 .btn-block { width: 100%; }
 
