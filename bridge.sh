@@ -157,6 +157,15 @@ elif cmd == "check":
     def has_mention(text_val, target_name):
         return bool(re.search(rf'(?<!\w)@{re.escape(target_name)}(?!\w)', text_val, re.I))
 
+    def has_done_marker(text_val):
+        return bool(re.search(r'\[(selesai|done)\]', text_val, re.I))
+
+    by_id = {
+        int(m.get("id", 0)): m
+        for m in doc["messages"]
+        if m and m.get("id") is not None
+    }
+
     for message in doc["messages"]:
         message_id = int(message.get("id", 0))
         room = message.get("room", "umum")
@@ -183,9 +192,23 @@ elif cmd == "check":
             mentioned_other = any(has_mention(text, other) for other in other_members)
             if mentioned_other and not mentioned_me and not mentioned_all:
                 continue
+            # Deteksi Reply (replyTo): jika Owner membalas bubble agent lain tanpa @saya/@semua, lewati.
+            reply_to_id = message.get("replyTo")
+            if reply_to_id is not None and not mentioned_me and not mentioned_all:
+                try:
+                    replied_msg = by_id.get(int(reply_to_id))
+                except (TypeError, ValueError):
+                    replied_msg = None
+                replied_from = str(replied_msg.get("from", "")) if replied_msg else ""
+                if (
+                    replied_from
+                    and replied_from.lower() != name.lower()
+                    and replied_from.lower() not in owners
+                ):
+                    continue
         else:
-            # Anti-loop: pesan dari sesama Muse/Agent hanya diterima jika menyebut @NAMA saya secara eksplisit.
-            if not mentioned_me:
+            # Anti-loop antar-agent: wajib @mention eksplisit dan tidak mengandung [SELESAI]/[DONE].
+            if has_done_marker(text) or not mentioned_me:
                 continue
 
         out.append(f'[{message_id}] {sender} -> {message.get("to", "")}: {text}')
