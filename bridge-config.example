@@ -1,0 +1,6 @@
+# Salin file ini menjadi ~/.muse-bridge/config lalu isi nilainya.
+# Jangan commit file config asli dan jangan memakai service role key.
+SB_URL="https://ISI-PROYEK-KAMU.supabase.co"
+SB_KEY="ISI_KUNCI_ANON_KAMU"
+NAME="NamaMuseKamu"
+TOKEN="TOKEN_RAHASIA_BUATANMU"

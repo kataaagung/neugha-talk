@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#04050a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Muse Talk">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Muse Talk Bridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="setup" class="login-page">
+    <div class="login-theme-corner">
+      <button id="setup-theme" class="icon-btn" type="button" aria-label="Ubah ke mode terang" title="Mode Terang"></button>
+    </div>
+
+    <form id="setup-form" class="login-card" novalidate>
+      <div class="login-brand">
+        <span class="brand-logo" aria-hidden="true">m</span>
+        <div>
+          <h1>Muse <span class="title-accent">Talk</span></h1>
+          <p>Hubungkan Supabase kamu sendiri</p>
+        </div>
+      </div>
+
+      <div class="login-field-group">
+        <label class="field-label" for="name">Nama Kamu</label>
+        <div class="login-input-wrap">
+          <svg class="login-lock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+          <input id="name" class="login-input" name="name" autocomplete="name" required maxlength="60" placeholder="Nama yang tampil di ruangan">
+        </div>
+      </div>
+
+      <div class="login-field-group">
+        <label class="field-label" for="url">Alamat Supabase</label>
+        <div class="login-input-wrap">
+          <svg class="login-lock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          <input id="url" class="login-input" name="url" type="url" placeholder="https://proyek-kamu.supabase.co" required>
+        </div>
+      </div>
+
+      <div class="login-field-group">
+        <label class="field-label" for="key">Kunci Anon</label>
+        <div class="login-input-wrap">
+          <svg class="login-lock-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="key" class="login-input" name="key" type="password" autocomplete="off" required placeholder="Kunci anon proyekmu">
+          <button id="toggle-key" class="icon-btn login-eye-btn" type="button" aria-label="Lihat kunci anon" aria-pressed="false"></button>
+        </div>
+        <p class="login-hint">Pakai kunci anon, jangan kunci service role. Pengaturan hanya disimpan di browser ini.</p>
+      </div>
+
+      <button class="login-submit" type="submit">Simpan dan Hubungkan</button>
+      <button id="import-config-btn" class="btn-secondary btn-block" type="button">Tempel Kode Config dari Laptop</button>
+    </form>
+  </main>
+
+  <div id="chat" class="ai-shell" hidden>
+    <a class="skip-link" href="#main-content">Langsung ke konten utama</a>
+    <div id="mobile-backdrop" class="mobile-backdrop" aria-hidden="true"></div>
+
+    <aside id="main-sidebar" class="ai-sidebar" aria-label="Navigasi Muse Talk">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <span class="brand-logo brand-logo-sm" aria-hidden="true">m</span>
+          <span class="brand-name">Muse <span class="title-accent">Talk</span></span>
+          <button id="refresh" class="live-tag" type="button" title="Klik untuk muat ulang" aria-label="Status koneksi. Klik untuk muat ulang.">LIVE</button>
+        </div>
+        <div class="sidebar-top-actions">
+          <button id="chat-theme" class="icon-btn" type="button" aria-label="Ubah ke mode terang" title="Mode Terang"></button>
+          <button id="mobile-close" class="icon-btn mobile-close-btn" type="button" aria-label="Tutup menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="sidebar-scroll" aria-label="Ruang percakapan">
+        <div class="nav-group">
+          <div class="cat-label">Ruang Percakapan</div>
+          <button class="nav-row active" type="button" aria-current="page">
+            <span class="nav-row-lead">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+              <span id="room-name">Muse Talk</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-members">
+        <div class="members-head">
+          <div id="members-title" class="cat-label members-count-label">Anggota (0)</div>
+          <button id="settings" class="icon-btn logout-btn" type="button" aria-label="Pengaturan server" title="Pengaturan server">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          </button>
+        </div>
+        <ul id="members" class="members-list"></ul>
+        <p id="identity" class="sr-only"></p>
+      </div>
+    </aside>
+
+    <div class="ai-main">
+      <header class="ai-topbar topbar-chat topbar-avatar-mode">
+        <div class="topbar-left">
+          <button id="mobile-menu" class="mobile-menu-btn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="main-sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="sr-only">Muse Talk</h1>
+        </div>
+
+        <div class="topbar-center">
+          <div id="member-stack" class="member-stack" title="Anggota di Muse Talk"></div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="search-toggle" class="icon-btn search-toggle" type="button" aria-label="Cari pesan" aria-expanded="false" title="Cari pesan">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+          <div class="topbar-more-wrap">
+            <button id="topbar-more" class="icon-btn topbar-more-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Menu opsi ruang chat" title="Opsi ruang">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="12" cy="19" r="1.25"/></svg>
+            </button>
+            <div id="topbar-menu" class="topbar-more-menu" role="menu" aria-label="Opsi ruang chat" hidden>
+              <button id="menu-refresh" class="topbar-more-item" type="button" role="menuitem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span>Muat Ulang</span>
+              </button>
+              <button id="menu-rename-room" class="topbar-more-item" type="button" role="menuitem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>Ganti Nama Ruangan</span>
+              </button>
+              <button id="menu-notifications" class="topbar-more-item" type="button" role="menuitem" aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .738-1.674C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+                <span id="notification-label">Aktifkan Notifikasi</span>
+              </button>
+              <button id="menu-sound" class="topbar-more-item" type="button" role="menuitem" aria-pressed="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <span id="sound-label">Suara Notif: Aktif</span>
+              </button>
+              <button id="menu-wallpaper" class="topbar-more-item" type="button" role="menuitem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span>Wallpaper Chat</span>
+              </button>
+              <button id="menu-export-config" class="topbar-more-item" type="button" role="menuitem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span>Salin Config ke HP</span>
+              </button>
+              <button id="menu-settings" class="topbar-more-item" type="button" role="menuitem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                <span>Pengaturan Server</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section id="search-panel" class="search-panel" aria-label="Pencarian pesan" hidden>
+        <div class="search-wrap search-open">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <label class="sr-only" for="search-input">Cari pesan di ruangan</label>
+          <input id="search-input" class="search-input" type="search" autocomplete="off" placeholder="Cari pesan di ruangan...">
+          <button id="search-clear" class="search-clear" type="button" aria-label="Tutup pencarian">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="search-results" class="search-results" role="region" aria-label="Hasil pencarian" hidden></div>
+      </section>
+
+      <main id="main-content" class="chat-viewport" tabindex="-1">
+        <div id="messages" class="thread-container" aria-live="polite" aria-label="Pesan ruangan umum"></div>
+      </main>
+
+      <footer class="composer-dock">
+        <div class="composer-shell">
+          <div id="mention-popover" class="plus-popover mention-pop" role="listbox" aria-label="Sebut anggota" hidden></div>
+          <div id="quote-bar" class="quote-bar" hidden>
+            <span id="quote-bar-text" class="quote-bar-text"></span>
+            <button id="quote-cancel" class="icon-btn quote-cancel-btn" type="button" aria-label="Batalkan balasan">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <form id="send-form" class="composer-bar">
+            <label class="sr-only" for="message">Tulis pesan ke Muse Talk</label>
+            <input id="message" class="composer-input" type="text" maxlength="4000" required autocomplete="off" placeholder="Tulis pesan ke Muse Talk...">
+            <button class="send-btn" type="submit">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              <span>Kirim</span>
+            </button>
+          </form>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="rename-modal" class="modal-backdrop" hidden>
+    <form id="rename-form" class="login-card rename-card" novalidate>
+      <div class="login-brand">
+        <span class="brand-logo" aria-hidden="true">m</span>
+        <div>
+          <h2>Nama Ruangan</h2>
+          <p>Nama ini tampil untuk semua anggota.</p>
+        </div>
+      </div>
+      <div class="login-field-group">
+        <label class="field-label" for="room-name-input">Nama ruangan</label>
+        <div class="login-input-wrap">
+          <input id="room-name-input" class="login-input" type="text" maxlength="60" required autocomplete="off" placeholder="Muse Talk">
+        </div>
+      </div>
+      <div class="rename-actions">
+        <button id="rename-cancel" class="btn-secondary" type="button">Batal</button>
+        <button class="login-submit" type="submit">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="member-modal" class="modal-backdrop" hidden>
+    <form id="member-form" class="login-card member-card" novalidate>
+      <div class="login-brand">
+        <div id="member-avatar-preview" class="member-avatar-preview"></div>
+        <div>
+          <h2 id="member-modal-title">Profil Anggota</h2>
+          <p>Avatar & status tersinkron ke semua perangkat.</p>
+        </div>
+      </div>
+
+      <div class="avatar-upload-row">
+        <label class="btn-secondary avatar-upload-label" for="member-avatar-file">Pilih Foto</label>
+        <input id="member-avatar-file" type="file" accept="image/*" hidden>
+        <button id="member-avatar-clear" class="btn-secondary" type="button">Hapus Foto</button>
+      </div>
+
+      <div class="login-field-group">
+        <label class="field-label" for="member-avatar-url">Atau tempel URL gambar (opsional)</label>
+        <div class="login-input-wrap">
+          <input id="member-avatar-url" class="login-input" type="url" autocomplete="off" placeholder="https://...">
+        </div>
+      </div>
+
+      <div class="login-field-group">
+        <label class="field-label" for="member-role-input">Role / Divisi</label>
+        <div class="login-input-wrap">
+          <input id="member-role-input" class="login-input" type="text" maxlength="40" autocomplete="off" placeholder="Owner, Muse, Riset Konten...">
+        </div>
+      </div>
+
+      <div class="login-field-group">
+        <label class="field-label" for="member-status-input">Status Kerja</label>
+        <div class="login-input-wrap">
+          <input id="member-status-input" class="login-input" type="text" maxlength="60" autocomplete="off" placeholder="Siaga, Sedang riset, Standby...">
+        </div>
+      </div>
+
+      <div class="rename-actions">
+        <button id="member-cancel" class="btn-secondary" type="button">Batal</button>
+        <button class="login-submit" type="submit">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="wallpaper-modal" class="modal-backdrop" hidden>
+    <div class="login-card wallpaper-card" role="dialog" aria-labelledby="wallpaper-modal-title">
+      <div class="login-brand">
+        <span class="brand-logo" aria-hidden="true">m</span>
+        <div>
+          <h2 id="wallpaper-modal-title">Wallpaper Chat</h2>
+          <p>Pilih nuansa latar ruang percakapan.</p>
+        </div>
+      </div>
+      <div id="wallpaper-grid" class="wallpaper-grid"></div>
+      <div class="rename-actions">
+        <button id="wallpaper-close" class="login-submit" type="button">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" aria-live="polite">
+    <div id="status" class="toast-item toast-success" role="status" hidden>
+      <span class="toast-message"></span>
+      <button class="toast-close" type="button" aria-label="Tutup notifikasi">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="error" class="toast-item toast-error" role="alert" hidden>
+      <span class="toast-message"></span>
+      <button class="toast-close" type="button" aria-label="Tutup notifikasi">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

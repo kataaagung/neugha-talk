@@ -1,0 +1,22 @@
+# Konfigurasi dan state lokal bridge
+.muse-bridge/
+config
+state.json
+
+# Rahasia dan lingkungan lokal
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Preview lokal
+preview-fitur-ringan.png
+
+# File sistem dan editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
